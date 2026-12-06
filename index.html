@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b70">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Mon Budget Pro</title>
+<style>
+:root{--navy:#123b70;--blue:#2879c7;--pale:#edf5ff;--green:#168653;--red:#c74747;--ink:#172b45;--muted:#718096;--line:#e3eaf2}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(135deg,#123b70,#2879c7);color:white;padding:22px 18px 24px;border-radius:0 0 24px 24px}
+.brand{font-size:13px;letter-spacing:1.5px;font-weight:800;opacity:.9}.hello{font-size:23px;font-weight:750;margin:14px 0 4px}.sub{font-size:13px;color:#dceaff}
+main{max-width:650px;margin:auto;padding:14px 14px 90px}.tabs{display:flex;gap:8px;margin:0 0 14px}.tab{flex:1;border:1px solid var(--line);background:white;border-radius:12px;padding:11px 6px;font-weight:700;color:var(--muted)}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 3px 12px #123b7008}.label{font-size:12px;color:var(--muted)}.amount{font-size:21px;font-weight:800;margin-top:7px;overflow-wrap:anywhere}.positive{color:var(--green)}.negative{color:var(--red)}
+.section-title{font-size:17px;font-weight:800;margin:20px 2px 10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.action{border:0;border-radius:13px;padding:13px 9px;background:var(--pale);color:var(--navy);font-weight:700;font-size:13px}
+.panel{margin-top:12px}.row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.row:last-child{border:0}.muted{color:var(--muted)}input,select,textarea{width:100%;padding:12px;border:1px solid #d7e0eb;border-radius:11px;background:white;font:inherit;color:var(--ink);margin:5px 0 12px}label{font-size:12px;font-weight:700;color:#52647a}button.primary{background:var(--blue);color:white;border:0;border-radius:11px;padding:13px 16px;font-weight:800;width:100%}.danger{background:#fff0f0!important;color:var(--red)!important}.hidden{display:none!important}.bottom{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 5px calc(10px + env(safe-area-inset-bottom));z-index:5}.bottom button{border:0;background:none;color:var(--muted);font-size:11px;font-weight:700}.bottom button.active{color:var(--blue)}.bottom span{display:block;font-size:19px;margin-bottom:2px}.empty{text-align:center;padding:18px;color:var(--muted);font-size:13px}.notice{background:#fff8e6;color:#785b16;padding:12px;border-radius:12px;font-size:12px;line-height:1.5;margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">MON BUDGET PRO · FCFA</div>
+  <div class="hello">Gère ton argent sereinement</div>
+  <div class="sub">Tes finances personnelles et professionnelles, séparées.</div>
+</header>
+<main>
+  <div class="tabs">
+    <button class="tab active" data-account="personal" onclick="setAccount('personal')">👤 Personnel</button>
+    <button class="tab" data-account="business" onclick="setAccount('business')">🏢 Entreprise</button>
+  </div>
+  <section id="dashboard">
+    <div class="cards">
+      <div class="card"><div class="label">Solde disponible</div><div class="amount" id="balance">0 FCFA</div></div>
+      <div class="card"><div class="label">Revenus / recettes</div><div class="amount positive" id="income">0 FCFA</div></div>
+      <div class="card"><div class="label">Dépenses / charges</div><div class="amount negative" id="expense">0 FCFA</div></div>
+      <div class="card"><div class="label">Dettes à recevoir</div><div class="amount" id="owed">0 FCFA</div></div>
+    </div>
+    <div class="section-title">Ajouter une opération</div>
+    <div class="actions">
+      <button class="action" onclick="showForm('income')">＋ Ajouter un revenu</button>
+      <button class="action" onclick="showForm('expense')">－ Ajouter une dépense</button>
+      <button class="action" onclick="showForm('debt')">↗ Enregistrer une dette</button>
+      <button class="action" onclick="showForm('transfer')">⇄ Transfert entre comptes</button>
+    </div>
+    <div class="section-title">Résumé des opérations</div>
+    <div class="panel" id="recent"></div>
+    <div class="notice">Prototype enregistré sur ce téléphone dans le navigateur. Ne désinstalle pas le navigateur et n'efface pas ses données si tu veux conserver ces essais. La sauvegarde Google n'est pas encore activée.</div>
+  </section>
+  <section id="formSection" class="hidden">
+    <div class="section-title" id="formTitle">Nouvelle opération</div>
+    <div class="panel">
+      <form id="entryForm">
+        <label>Type d'opération</label><select id="type">
+          <option value="income">Revenu / recette</option><option value="expense">Dépense / charge</option><option value="debt">Dette à recevoir</option><option value="credit">Dette à payer</option><option value="transfer">Transfert vers l'autre compte</option>
+        </select>
+        <label>Compte concerné</label><select id="account"><option value="personal">Personnel</option><option value="business">Entreprise</option></select>
+        <label>Montant (FCFA)</label><input id="amount" type="number" min="1" step="1" required placeholder="Ex. 25000">
+        <label>Description</label><input id="description" maxlength="80" required placeholder="Ex. Vente, transport, achat...">
+        <label>Nom de la personne (pour dette, facultatif)</label><input id="person" maxlength="60" placeholder="Nom">
+        <label>Date</label><input id="date" type="date" required>
+        <button class="primary" type="submit">Enregistrer l'opération</button>
+      </form>
+      <button class="primary danger" style="margin-top:9px" onclick="showDashboard()">Annuler</button>
+    </div>
+  </section>
+  <section id="reports" class="hidden">
+    <div class="section-title">Bilans financiers</div>
+    <div class="panel">
+      <label>Période</label><select id="period" onchange="renderReport()"><option value="day">Aujourd'hui</option><option value="week">Cette semaine</option><option value="month">Ce mois</option><option value="year">Cette année</option></select>
+      <div class="row"><span>Revenus / recettes</span><b class="positive" id="rIncome">0 FCFA</b></div>
+      <div class="row"><span>Dépenses / charges</span><b class="negative" id="rExpense">0 FCFA</b></div>
+      <div class="row"><span>Résultat de la période</span><b id="rNet">0 FCFA</b></div>
+      <p class="muted" style="font-size:11px">Le résultat est calculé à partir des opérations enregistrées pour le compte sélectionné.</p>
+    </div>
+  </section>
+  <section id="debts" class="hidden">
+    <div class="section-title">Dettes et crédits</div>
+    <div class="panel" id="debtList"></div>
+    <button class="primary" style="margin-top:12px" onclick="showForm('debt')">＋ Ajouter une dette à recevoir</button>
+    <button class="primary" style="margin-top:9px;background:#49627e" onclick="showForm('credit')">＋ Ajouter une dette à payer</button>
+  </section>
+</main>
+<nav class="bottom">
+  <button class="active" onclick="nav('dashboard',this)"><span>⌂</span>Accueil</button>
+  <button onclick="nav('reports',this)"><span>▤</span>Bilans</button>
+  <button onclick="nav('debts',this)"><span>⇄</span>Dettes</button>
+</nav>
+<script>
+const KEY='monBudgetPro_v1';
+let data=[];let current='personal';
+try{data=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){data=[]}
+const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' FCFA';
+const today=()=>new Date().toISOString().slice(0,10);
+document.getElementById('date').value=today();
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function setAccount(a){current=a;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.account===a));render()}
+function sums(a,items=data){let inc=0,exp=0,owed=0;items.filter(x=>x.account===a).forEach(x=>{if(x.type==='income')inc+=x.amount;if(x.type==='expense')exp+=x.amount;if(x.type==='debt')owed+=x.amount;if(x.type==='credit')exp+=x.amount});return{inc,exp,owed,balance:inc-exp}}
+function render(){let s=sums(current);balance.textContent=fmt(s.balance);income.textContent=fmt(s.inc);expense.textContent=fmt(s.exp);owed.textContent=fmt(s.owed);let list=data.filter(x=>x.account===current).slice().reverse().slice(0,8);recent.innerHTML=list.length?list.map(x=>`<div class="row"><span>${esc(x.description)}<br><small class="muted">${x.date} · ${typeName(x.type)}</small></span><span style="text-align:right;white-space:nowrap"><b>${fmt(x.amount)}</b><br><button onclick="deleteOperation(${x.id})" style="border:0;background:#fff0f0;color:#c74747;border-radius:8px;padding:5px 9px;margin-top:5px;font-weight:700">Supprimer</button></span></div>`).join(''):'<div class="empty">Aucune opération pour le moment.</div>';renderReport();renderDebts()}
+function deleteOperation(id){const item=data.find(x=>x.id===id);if(!item)return;if(!confirm('Supprimer cette opération ? Cette action est définitive.'))return;data=data.filter(x=>x.id!==id);save();render()} 
+function typeName(t){return({income:'Revenu',expense:'Dépense',debt:'À recevoir',credit:'À payer',transfer:'Transfert'})[t]||t}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showForm(t){nav('formSection',null);type.value=t;formTitle.textContent='Ajouter : '+typeName(t);account.value=current;date.value=today()}
+function showDashboard(){nav('dashboard',document.querySelector('.bottom button'))}
+function nav(id,btn){['dashboard','formSection','reports','debts'].forEach(s=>document.getElementById(s).classList.toggle('hidden',s!==id));document.querySelectorAll('.bottom button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='reports')renderReport();if(id==='debts')renderDebts()}
+entryForm.addEventListener('submit',e=>{e.preventDefault();let t=type.value,a=account.value,amt=Number(amount.value);if(!Number.isFinite(amt)||amt<=0)return alert('Entre un montant valide.');data.push({id:Date.now(),type:t,account:a,amount:amt,description:description.value.trim(),person:person.value.trim(),date:date.value});save();entryForm.reset();date.value=today();setAccount(a);showDashboard()});
+function inPeriod(d,p){let x=new Date(d+'T12:00:00'),n=new Date();if(p==='day')return d===today();if(p==='month')return x.getMonth()===n.getMonth()&&x.getFullYear()===n.getFullYear();if(p==='year')return x.getFullYear()===n.getFullYear();let start=new Date(n);start.setHours(0,0,0,0);start.setDate(n.getDate()-((n.getDay()+6)%7));let end=new Date(start);end.setDate(start.getDate()+7);return x>=start&&x<end}
+function renderReport(){if(!document.getElementById('rIncome'))return;let p=period.value,items=data.filter(x=>x.account===current&&inPeriod(x.date,p)),s=sums(current,items);rIncome.textContent=fmt(s.inc);rExpense.textContent=fmt(s.exp);rNet.textContent=fmt(s.balance)}
+function renderDebts(){let items=data.filter(x=>x.account===current&&(x.type==='debt'||x.type==='credit'));debtList.innerHTML=items.length?items.map(x=>`<div class="row"><span>${esc(x.person||'Sans nom')} · ${x.type==='debt'?'Doit te payer':'Tu dois payer'}<br><small class="muted">${esc(x.description)} · ${x.date}</small></span><span style="text-align:right;white-space:nowrap"><b>${fmt(x.amount)}</b><br><button onclick="deleteOperation(${x.id})" style="border:0;background:#fff0f0;color:#c74747;border-radius:8px;padding:5px 9px;margin-top:5px;font-weight:700">Supprimer</button></span></div>`).join(''):'<div class="empty">Aucune dette enregistrée.</div>'}
+render();
+</script>
+<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script>
+</body>
+</html>

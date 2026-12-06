@@ -1,0 +1,19 @@
+MON BUDGET PRO — préparation Android
+
+Contenu :
+- index.html : application web
+- manifest.webmanifest : identité PWA
+- sw.js : cache hors connexion des fichiers de l'application
+- icon.svg : icône
+
+Étape suivante :
+1. Publier TOUS ces fichiers sur une adresse HTTPS publique.
+2. Vérifier que le site fonctionne.
+3. Entrer son URL dans PWABuilder pour générer le paquet Android.
+
+Important :
+- Ce paquet n'est PAS un APK.
+- La sauvegarde cloud / connexion Google n'est pas encore développée.
+- Les opérations restent enregistrées localement dans le navigateur.
+- Le cache hors connexion ne remplace pas une sauvegarde.
+- Ne stocke pas encore de données financières sensibles dans ce prototype.
